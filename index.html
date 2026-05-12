@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ghana Ambulance | Driver Portal</title>
+    <!-- Leaflet CSS -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
+    <link rel="stylesheet" href="https://unpkg.com/leaflet-routing-machine@latest/dist/leaflet-routing-machine.css" />
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+    <!-- Splash / Login Screen -->
+    <div id="auth-screen" class="screen active">
+        <div class="auth-container glass">
+            <img src="logo.PNG" alt="Ghana Ambulance Logo" class="main-logo">
+            <h1>Driver Portal</h1>
+            <p>Authorized Personnel Only</p>
+
+            <form id="login-form">
+                <div class="input-group">
+                    <i class="fas fa-id-card"></i>
+                    <input type="text" id="login-driver-id" placeholder="License No. or Driver ID" required>
+                </div>
+                <div class="input-group">
+                    <i class="fas fa-lock"></i>
+                    <input type="password" id="login-password" placeholder="PIN / Password" required>
+                </div>
+                <button type="submit" class="btn-primary">Access System</button>
+            </form>
+            <div class="auth-footer" style="margin-top: 20px; font-size: 14px;">
+                <p>New Driver? <a href="#" id="show-register" style="color: var(--primary-yellow); font-weight: bold;">Register Here</a></p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Driver Registration Screen -->
+    <div id="register-screen" class="screen">
+        <div class="auth-container glass">
+            <img src="logo.PNG" alt="Ghana Ambulance Logo" class="main-logo" style="width: 80px; margin-bottom: 10px;">
+            <h1>Driver Registration</h1>
+            <p style="margin-bottom: 20px;">NAS Ghana Requirements</p>
+
+            <form id="register-form">
+                <div class="input-group">
+                    <label>Full Name</label>
+                    <input type="text" id="reg-name" required>
+                </div>
+                <div class="input-group">
+                    <label>Ghana Card Number (GHA-XXXXXXXXX-X)</label>
+                    <input type="text" id="reg-ghana-card" required>
+                </div>
+                <div class="input-group">
+                    <label>Driving License No. (Category C+)</label>
+                    <input type="text" id="reg-license" required>
+                </div>
+                <div class="input-group">
+                    <label>Phone Number</label>
+                    <input type="tel" id="reg-phone" required>
+                </div>
+                <div class="input-group">
+                    <label>Educational Level</label>
+                    <select id="reg-edu" required>
+                        <option value="WASSCE">WASSCE / SSSCE</option>
+                        <option value="Diploma">Diploma</option>
+                        <option value="Degree">Degree</option>
+                        <option value="BECE">BECE</option>
+                    </select>
+                </div>
+                <div class="input-group">
+                    <label>Set Login PIN (4-6 Digits)</label>
+                    <input type="password" id="reg-pin" pattern="[0-9]{4,6}" required>
+                </div>
+                <div class="input-group" style="display: flex; align-items: flex-start; gap: 10px; margin-top: 10px;">
+                    <input type="checkbox" id="reg-fit" required style="width: auto; margin-top: 5px;">
+                    <label style="font-size: 12px; color: var(--text-muted);">I confirm I am physically/medically fit and not allergic to emergency situations.</label>
+                </div>
+                <button type="submit" class="btn-primary" style="margin-top: 20px;">Complete Registration</button>
+            </form>
+            <div class="auth-footer" style="margin-top: 20px; font-size: 14px;">
+                <p>Already registered? <a href="#" id="show-login" style="color: var(--primary-yellow); font-weight: bold;">Back to Login</a></p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Map Screen -->
+    <div id="main-screen" class="screen">
+        <header class="app-header glass">
+            <div class="header-left">
+                <img src="logo.PNG" alt="NAS Logo" class="nav-logo">
+                <div class="brand-group">
+                    <span class="brand-name">NAS DRIVER</span>
+                    <span id="driver-name-display" style="font-size: 12px; color: var(--text-muted);">Driver: </span>
+                </div>
+            </div>
+            <div class="header-right">
+                <div class="status-toggle">
+                    <span id="status-text">Offline</span>
+                    <label class="switch">
+                        <input type="checkbox" id="online-toggle">
+                        <span class="slider round"></span>
+                    </label>
+                </div>
+                <button id="menu-btn" class="icon-btn"><i class="fas fa-bars"></i></button>
+            </div>
+        </header>
+
+        <!-- Sidebar Navigation -->
+        <div id="sidebar" class="sidebar glass">
+            <div class="sidebar-header">
+                <h2>Menu</h2>
+                <button id="close-sidebar" class="icon-btn">&times;</button>
+            </div>
+            <nav class="sidebar-nav">
+                <a href="#" id="nav-map" class="nav-item active"><i class="fas fa-map-marked-alt"></i> Active Route</a>
+                <a href="#" id="nav-hospitals" class="nav-item"><i class="fas fa-hospital"></i> Hospital Locator</a>
+                <a href="#" id="nav-register-hospital" class="nav-item"><i class="fas fa-plus-square"></i> Register Hospital (Admin)</a>
+            </nav>
+            <div class="sidebar-footer">
+                <button id="logout-btn" class="btn-logout"><i class="fas fa-sign-out-alt"></i> Logout</button>
+            </div>
+        </div>
+
+        <!-- Map Container -->
+        <div id="map"></div>
+
+        <!-- Driver Controls (Bottom) -->
+        <div class="driver-controls glass">
+            <div id="active-mission-info" class="hidden">
+                <div class="mission-header">
+                    <h3><i class="fas fa-exclamation-triangle"></i> Active Emergency</h3>
+                    <span id="mission-type" class="badge">Medical</span>
+                </div>
+                <p id="mission-distance">Distance to Patient: Calculating...</p>
+                <div class="action-buttons">
+                    <button id="btn-patient-picked" class="btn-primary" style="background: var(--primary-green);"><i class="fas fa-user-check"></i> Patient Picked Up</button>
+                </div>
+            </div>
+            <div id="idle-info">
+                <h3><i class="fas fa-info-circle"></i> Status</h3>
+                <p>Waiting for dispatch...</p>
+            </div>
+        </div>
+
+        <!-- Incoming Emergency Modal -->
+        <div id="incoming-modal" class="modal">
+            <div class="modal-content glass alert-pulse">
+                <h2>🚨 INCOMING EMERGENCY 🚨</h2>
+                <div class="emergency-details">
+                    <p><strong>Type:</strong> <span id="inc-type">Medical</span></p>
+                    <p><strong>Distance:</strong> <span id="inc-dist">-- km</span></p>
+                </div>
+                <div class="action-buttons">
+                    <button id="btn-decline" class="btn-secondary">Decline</button>
+                    <button id="btn-accept" class="btn-primary">Accept Dispatch</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Hospital Locator Screen -->
+        <div id="hospital-screen" class="modal screen-modal">
+            <div class="modal-content glass full-height">
+                <div class="modal-header">
+                    <h2><i class="fas fa-hospital"></i> Hospital Locator</h2>
+                    <button class="close-btn" onclick="document.getElementById('hospital-screen').classList.remove('active')">&times;</button>
+                </div>
+                <button id="btn-scan-hospitals" class="btn-primary" style="margin-bottom: 15px; background: linear-gradient(90deg, var(--primary-red), #ff4d4d); box-shadow: 0 4px 15px rgba(224, 60, 49, 0.4);"><i class="fas fa-satellite-dish"></i> SCAN FOR NEAREST HOSPITAL</button>
+                <div class="search-box">
+                    <input type="text" id="hospital-search" placeholder="Or type to search manually...">
+                </div>
+                <div id="hospital-list" class="list-container">
+                    <!-- Hospitals populated here -->
+                </div>
+            </div>
+        </div>
+
+        <!-- Send Patient Info Modal -->
+        <div id="patient-info-modal" class="modal">
+            <div class="modal-content glass">
+                <div class="modal-header">
+                    <h2>Send Patient Info</h2>
+                    <button class="close-btn" onclick="document.getElementById('patient-info-modal').classList.remove('active')">&times;</button>
+                </div>
+                <form id="patient-info-form">
+                    <input type="hidden" id="target-hospital-id">
+                    <div class="input-group">
+                        <label>Patient Age</label>
+                        <input type="number" id="p-age" required>
+                    </div>
+                    <div class="input-group">
+                        <label>Condition</label>
+                        <select id="p-condition" required>
+                            <option value="Stable">Stable</option>
+                            <option value="Critical">Critical</option>
+                            <option value="Unconscious">Unconscious</option>
+                            <option value="Trauma">Trauma</option>
+                        </select>
+                    </div>
+                    <div class="input-group">
+                        <label>Estimated Arrival Time (Mins)</label>
+                        <input type="number" id="p-eta" required>
+                    </div>
+                    <button type="submit" class="btn-primary">Send Notification</button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Hospital Registration (Admin) -->
+        <div id="register-hospital-modal" class="modal screen-modal">
+            <div class="modal-content glass full-height">
+                <div class="modal-header">
+                    <h2><i class="fas fa-plus-square"></i> Register Hospital</h2>
+                    <button class="close-btn" onclick="document.getElementById('register-hospital-modal').classList.remove('active')">&times;</button>
+                </div>
+                <form id="register-hospital-form">
+                    <div class="input-group">
+                        <label>Hospital Name</label>
+                        <input type="text" id="reg-h-name" required>
+                    </div>
+                    <div class="input-group">
+                        <label>Emergency Contact</label>
+                        <input type="tel" id="reg-h-phone" required>
+                    </div>
+                    <div class="input-group">
+                        <label>Latitude</label>
+                        <input type="text" id="reg-h-lat" required placeholder="e.g. 5.6037">
+                    </div>
+                    <div class="input-group">
+                        <label>Longitude</label>
+                        <input type="text" id="reg-h-lng" required placeholder="e.g. -0.1870">
+                    </div>
+                    <button type="button" id="btn-get-current-loc" class="btn-secondary" style="margin-bottom: 15px; width: 100%;">Use Current Location</button>
+                    <button type="submit" class="btn-primary">Register Hospital</button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Scanning Overlay -->
+        <div id="scanning-overlay" class="modal">
+            <div class="modal-content glass" style="text-align: center; border: 2px solid var(--primary-green);">
+                <div class="radar" style="position: relative; width: 120px; height: 120px; margin: 0 auto 20px;">
+                    <i class="fas fa-satellite-dish" style="font-size: 40px; color: var(--primary-green); position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);"></i>
+                    <div class="circle" style="position: absolute; width: 100%; height: 100%; border: 2px solid var(--primary-green); border-radius: 50%; animation: pulseGreen 2s infinite; opacity: 0;"></div>
+                    <div class="circle" style="position: absolute; width: 100%; height: 100%; border: 2px solid var(--primary-green); border-radius: 50%; animation: pulseGreen 2s infinite 0.6s; opacity: 0;"></div>
+                </div>
+                <h3 style="color: var(--primary-green);">Scanning Radius...</h3>
+                <p>Locating the nearest medical facility.</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Firebase SDKs -->
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-database-compat.js"></script>
+    <!-- Leaflet JS -->
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+    <script src="https://unpkg.com/leaflet-routing-machine@latest/dist/leaflet-routing-machine.js"></script>
+    <script src="app.js"></script>
+</body>
+
+</html>
