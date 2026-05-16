@@ -32,6 +32,7 @@ body, html {
     height: 100%;
     display: none;
     flex-direction: column;
+    overflow-y: auto; /* Allow scrolling by default */
 }
 
 .screen.active {
@@ -55,9 +56,15 @@ body, html {
         radial-gradient(circle at center, #1a1a1a 0%, #000 100%),
         radial-gradient(circle at 2px 2px, rgba(255,255,255,0.03) 1px, transparent 0);
     background-size: 100% 100%, 30px 30px;
-    justify-content: center;
+    display: none;
+    flex-direction: column;
     align-items: center;
-    overflow: hidden;
+    padding: 40px 0; /* Add padding for scroll room */
+    overflow-y: auto;
+}
+
+#auth-screen.active, #register-screen.active {
+    display: flex;
 }
 
 #auth-screen::before, #register-screen::before {
@@ -89,9 +96,9 @@ body, html {
 
 /* Specific adjustments for registration form */
 #register-screen .auth-container {
-    max-height: none; /* Allow it to grow with content */
-    margin-top: 20px;
-    margin-bottom: 20px;
+    max-height: none;
+    margin-top: 30px;
+    margin-bottom: 50px; /* Extra space at bottom for scrolling */
 }
 
 .main-logo {

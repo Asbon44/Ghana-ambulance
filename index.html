@@ -75,13 +75,15 @@
                 </div>
                 <div class="input-group">
                     <label>Set Login PIN (4-6 Digits)</label>
-                    <input type="password" id="reg-pin" pattern="[0-9]{4,6}" required>
+                    <input type="password" id="reg-pin" pattern="[0-9]{4,6}" placeholder="Enter 4-6 digits" title="Please enter 4 to 6 numeric digits" required>
                 </div>
                 <div class="input-group" style="display: flex; align-items: flex-start; gap: 10px; margin-top: 10px;">
                     <input type="checkbox" id="reg-fit" required style="width: auto; margin-top: 5px;">
                     <label style="font-size: 12px; color: var(--text-muted);">I confirm I am physically/medically fit and not allergic to emergency situations.</label>
                 </div>
-                <button type="submit" class="btn-primary" style="margin-top: 20px;">Complete Registration</button>
+                <button type="submit" class="btn-primary" style="margin-top: 20px;">
+                    <i class="fas fa-user-plus"></i> Submit Registration
+                </button>
             </form>
             <div class="auth-footer" style="margin-top: 20px; font-size: 14px;">
                 <p>Already registered? <a href="#" id="show-login" style="color: var(--primary-yellow); font-weight: bold;">Back to Login</a></p>
