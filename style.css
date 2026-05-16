@@ -49,14 +49,36 @@ body, html {
 
 /* Auth & Register Screens */
 #auth-screen, #register-screen {
-    background: linear-gradient(135deg, #0a0a0a 0%, #1a1a1a 100%);
+    position: relative;
+    background: radial-gradient(circle at center, #1a1a1a 0%, #000 100%);
+    background-image: 
+        radial-gradient(circle at center, #1a1a1a 0%, #000 100%),
+        radial-gradient(circle at 2px 2px, rgba(255,255,255,0.03) 1px, transparent 0);
+    background-size: 100% 100%, 30px 30px;
     justify-content: center;
     align-items: center;
-    overflow-y: auto;
-    padding: 20px 0;
+    overflow: hidden;
+}
+
+#auth-screen::before, #register-screen::before {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 150%;
+    height: 150%;
+    background: url('logo.PNG') no-repeat center;
+    background-size: 50%;
+    opacity: 0.05;
+    transform: translate(-50%, -50%) rotate(-15deg);
+    filter: blur(5px);
+    pointer-events: none;
+    z-index: 0;
 }
 
 .auth-container {
+    position: relative;
+    z-index: 1;
     width: 90%;
     max-width: 450px;
     padding: 30px;
